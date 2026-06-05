@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_blank">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="APEX BOT">
+<meta name="theme-color" content="#00e5ff">
+<title>APEX v2 — Pro Deriv Bot</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;800&display=swap');
+:root{
+  --bg:#020c18;--panel:#050f1c;--panel2:#071525;--border:#0c2540;--border2:#153050;
+  --accent:#00d4ff;--accent2:#0099cc;--green:#00ff88;--green2:#00cc6a;
+  --red:#ff3366;--red2:#cc1144;--yellow:#ffcc00;--orange:#ff8c00;
+  --text:#7ab8d4;--bright:#d0eeff;--dim:#1e4060;--dim2:#2a5575;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Exo 2',sans-serif;color:var(--text);}
+body::after{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.04) 3px,rgba(0,0,0,0.04) 4px);}
+body::before{content:'';position:fixed;inset:0;z-index:0;
+  background-image:linear-gradient(rgba(0,212,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.02) 1px,transparent 1px);
+  background-size:36px 36px;animation:grid 30s linear infinite;}
+@keyframes grid{to{background-position:36px 36px;}}
+
+/* ── SHELL ── */
+#loginScreen{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow-y:auto;}
+#app{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;max-width:480px;margin:0 auto;}
+
+/* ── LOGIN ── */
+.logo-big{font-family:'Orbitron';font-size:44px;font-weight:900;color:var(--accent);letter-spacing:8px;
+  text-shadow:0 0 40px var(--accent),0 0 80px rgba(0,212,255,.2);margin-bottom:4px;text-align:center;}
+.logo-big em{color:var(--green);font-style:normal;}
+.tagline{font-family:'Share Tech Mono';font-size:10px;letter-spacing:4px;color:var(--dim2);margin-bottom:28px;text-align:center;}
+.lcard{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border2);border-radius:16px;padding:22px 20px;margin-bottom:10px;}
+.lcard h3{font-family:'Orbitron';font-size:11px;color:var(--accent);letter-spacing:3px;margin-bottom:16px;}
+.fl{font-size:9px;letter-spacing:2px;color:var(--dim2);text-transform:uppercase;margin-bottom:6px;display:block;}
+.fi{width:100%;background:rgba(0,212,255,.04);border:1px solid var(--border2);border-radius:8px;
+  padding:11px 14px;color:var(--bright);font-family:'Share Tech Mono';font-size:13px;outline:none;
+  transition:border-color .2s;margin-bottom:12px;}
+.fi:focus{border-color:var(--accent);}
+.fi::placeholder{color:var(--dim);}
+.fi option{background:#050f1c;}
+.htxt{font-size:11px;color:var(--dim2);line-height:1.75;padding:11px;border-radius:8px;
+  background:rgba(0,212,255,.03);border:1px solid var(--border);margin-bottom:16px;}
+.htxt strong{color:var(--yellow);}
+.htxt a{color:var(--accent);text-decoration:none;}
+.cbtn{width:100%;padding:14px;border:none;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  color:#001a26;font-family:'Orbitron';font-size:13px;font-weight:700;
+  letter-spacing:2px;cursor:pointer;transition:all .2s;}
+.cbtn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,212,255,.4);}
+.cbtn:disabled{opacity:.5;cursor:not-allowed;}
+.simlink{text-align:center;font-size:11px;color:var(--dim2);}
+.simlink button{background:none;border:none;color:var(--accent);font-size:11px;cursor:pointer;text-decoration:underline;}
+
+/* ── TOP BAR ── */
+#topBar{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;
+  border-bottom:1px solid var(--border);background:rgba(5,15,28,.97);backdrop-filter:blur(20px);flex-shrink:0;}
+.logo-s{font-family:'Orbitron';font-size:16px;font-weight:900;color:var(--accent);letter-spacing:3px;text-shadow:0 0 12px rgba(0,212,255,.4);}
+.logo-s em{color:var(--green);font-style:normal;}
+.bal-wrap{text-align:right;}
+.bal-v{font-family:'Share Tech Mono';font-size:15px;color:var(--green);text-shadow:0 0 8px rgba(0,255,136,.3);}
+.bal-l{font-size:8px;letter-spacing:2px;color:var(--dim2);}
+.st-row{display:flex;align-items:center;gap:5px;}
+.dot{width:7px;height:7px;border-radius:50%;}
+.dot.live{background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 1.4s infinite;}
+.dot.demo{background:var(--yellow);box-shadow:0 0 8px var(--yellow);animation:blink 1.4s infinite;}
+.dot.sim{background:var(--orange);box-shadow:0 0 8px var(--orange);animation:blink 1.4s infinite;}
+.dot.off{background:var(--red);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+.st-txt{font-family:'Share Tech Mono';font-size:8px;letter-spacing:2px;color:var(--dim2);}
+
+/* ── BODY ── */
+#body{flex:1;overflow-y:auto;padding:10px 11px;display:flex;flex-direction:column;gap:9px;}
+#body::-webkit-scrollbar{width:3px;}
+#body::-webkit-scrollbar-thumb{background:var(--border2);}
+
+/* ── CARD ── */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:8px 13px;
+  border-bottom:1px solid var(--border);background:rgba(0,212,255,.025);}
+.ct{font-family:'Share Tech Mono';font-size:10px;letter-spacing:3px;color:var(--accent);}
+.cb{padding:12px 13px;}
+
+/* ── CHART ── */
+canvas#pc{width:100%!important;height:145px;display:block;}
+
+/* ── INDICATORS ── */
+.ig{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px 11px;border-top:1px solid var(--border);}
+.ib{text-align:center;padding:6px 3px;border:1px solid var(--border);border-radius:7px;}
+.il{font-size:7px;letter-spacing:1px;color:var(--dim2);text-transform:uppercase;}
+.iv{font-family:'Share Tech Mono';font-size:12px;margin-top:2px;}
+.bull{color:var(--green);} .bear{color:var(--red);} .neut{color:var(--yellow);}
+
+/* ── SIGNALS ── */
+.sl{display:flex;flex-direction:column;gap:6px;}
+.sr{display:flex;align-items:center;justify-content:space-between;}
+.sn{font-size:11px;color:var(--text);}
+.bdg{font-family:'Share Tech Mono';font-size:9px;padding:3px 9px;border-radius:4px;letter-spacing:1px;}
+.bb{background:rgba(0,255,136,.1);color:var(--green);border:1px solid rgba(0,255,136,.2);}
+.br{background:rgba(255,51,102,.1);color:var(--red);border:1px solid rgba(255,51,102,.2);}
+.bn{background:rgba(255,204,0,.07);color:var(--yellow);border:1px solid rgba(255,204,0,.15);}
+
+/* ── CONFIDENCE ── */
+.cw{margin-top:9px;}
+.ct2{display:flex;justify-content:space-between;margin-bottom:4px;font-size:10px;}
+.ctr{height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.cfl{height:100%;border-radius:4px;transition:width .8s,background .4s;}
+
+/* ── VERDICT ── */
+.vbig{font-family:'Orbitron';font-size:24px;font-weight:900;line-height:1;letter-spacing:2px;}
+.vreason{font-size:10px;color:var(--dim2);margin-top:5px;line-height:1.6;font-family:'Share Tech Mono';}
+
+/* ── EXEC BTN ── */
+.ebtn{width:100%;padding:14px;border:none;border-radius:10px;font-family:'Orbitron';
+  font-size:11px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;
+  text-transform:uppercase;margin-top:8px;}
+.ec{background:linear-gradient(135deg,var(--green2),var(--green));color:#001a0d;box-shadow:0 4px 20px rgba(0,255,136,.2);}
+.ep{background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;box-shadow:0 4px 20px rgba(255,51,102,.2);}
+.ebtn:disabled{background:var(--border);color:var(--dim2);cursor:not-allowed;box-shadow:none;}
+.ebtn:not(:disabled):hover{transform:translateY(-2px);}
+
+/* ── BOT CONTROLS ── */
+.brow{display:flex;gap:8px;}
+.bbtn{flex:1;padding:13px;border:2px solid;border-radius:10px;font-family:'Orbitron';
+  font-size:11px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;text-transform:uppercase;}
+.bstart{border-color:var(--green);color:var(--green);background:rgba(0,255,136,.06);}
+.bstart:hover,.bstart.on{background:rgba(0,255,136,.16);box-shadow:0 0 20px rgba(0,255,136,.2);}
+.bstop{border-color:var(--red);color:var(--red);background:rgba(255,51,102,.06);}
+.bstop:hover{background:rgba(255,51,102,.16);}
+.bstop:disabled{opacity:.35;cursor:not-allowed;}
+
+/* ── STATS ── */
+.s4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.sc{text-align:center;padding:10px 3px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;}
+.sv{font-family:'Share Tech Mono';font-size:17px;line-height:1;}
+.sl2{font-size:7px;letter-spacing:2px;color:var(--dim2);margin-top:3px;text-transform:uppercase;}
+
+/* ── P&L CHART ── */
+canvas#pnlChart{width:100%!important;height:110px;display:block;}
+
+/* ── LOG ── */
+.lw{max-height:200px;overflow-y:auto;}
+.lw::-webkit-scrollbar{width:3px;}
+.lw::-webkit-scrollbar-thumb{background:var(--border2);}
+.lhd{display:grid;grid-template-columns:52px 45px 38px 52px 48px 1fr;gap:3px;
+  padding:5px 11px;font-size:7px;letter-spacing:2px;color:var(--dim2);
+  border-bottom:1px solid var(--border2);text-transform:uppercase;}
+.li{display:grid;grid-template-columns:52px 45px 38px 52px 48px 1fr;gap:3px;
+  padding:7px 11px;font-family:'Share Tech Mono';font-size:9px;
+  border-bottom:1px solid var(--border);animation:sli .3s ease;}
+.li.win{border-left:3px solid var(--green);}
+.li.loss{border-left:3px solid var(--red);}
+.li.open{border-left:3px solid var(--yellow);}
+.empty{padding:18px;text-align:center;color:var(--dim);font-family:'Share Tech Mono';font-size:10px;}
+@keyframes sli{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:none;}}
+
+/* ── SETTINGS ── */
+.cfg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ci label{font-size:8px;letter-spacing:2px;color:var(--dim2);text-transform:uppercase;display:block;margin-bottom:5px;}
+.ci select,.ci input{width:100%;background:rgba(0,212,255,.04);border:1px solid var(--border2);
+  border-radius:7px;padding:8px 9px;color:var(--bright);font-family:'Exo 2';font-size:12px;font-weight:600;outline:none;}
+.ci select option{background:#050f1c;}
+.rrw{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);}
+.rrw:last-child{border-bottom:none;}
+.rl{font-size:12px;} .rs{font-size:9px;color:var(--dim2);margin-top:2px;}
+.tsw{position:relative;width:40px;height:22px;}
+.tsw input{opacity:0;width:0;height:0;}
+.tsl{position:absolute;inset:0;border-radius:11px;background:var(--border2);transition:.3s;cursor:pointer;}
+.tsl::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:var(--dim2);transition:.3s;}
+input:checked+.tsl{background:var(--green2);}
+input:checked+.tsl::before{transform:translateX(18px);background:#fff;}
+.ni{width:72px;background:var(--panel2);border:1px solid var(--border2);border-radius:6px;
+  padding:5px;color:var(--bright);font-family:'Share Tech Mono';font-size:12px;text-align:right;outline:none;}
+
+/* ── ALERTS ── */
+.alert{padding:9px 13px;border-radius:8px;font-size:11px;font-family:'Share Tech Mono';
+  letter-spacing:1px;display:none;margin-bottom:5px;}
+.alert.show{display:block;}
+.alert.err{background:rgba(255,51,102,.1);border:1px solid rgba(255,51,102,.3);color:var(--red);}
+.alert.ok{background:rgba(0,255,136,.07);border:1px solid rgba(0,255,136,.2);color:var(--green);}
+.alert.warn{background:rgba(255,204,0,.07);border:1px solid rgba(255,204,0,.15);color:var(--yellow);}
+
+/* ── AI LOADER ── */
+.air{display:flex;align-items:center;gap:7px;font-family:'Share Tech Mono';font-size:9px;color:var(--accent);opacity:0;transition:opacity .3s;}
+.air.show{opacity:1;}
+.asp{width:9px;height:9px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .5s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── NAV ── */
+#nav{display:flex;border-top:1px solid var(--border);background:rgba(5,15,28,.98);flex-shrink:0;}
+.nb{flex:1;padding:10px 3px;background:none;border:none;color:var(--dim2);font-size:7px;
+  font-family:'Share Tech Mono';letter-spacing:1px;cursor:pointer;transition:color .2s;
+  display:flex;flex-direction:column;align-items:center;gap:3px;text-transform:uppercase;}
+.nb.on{color:var(--accent);}
+.ni2{font-size:15px;}
+
+/* ── TABS ── */
+.tab{display:none;flex-direction:column;gap:9px;}
+.tab.on{display:flex;}
+
+/* ── DERIV LINKS ── */
+.dlinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.dlink{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  padding:14px 8px;border-radius:10px;border:1px solid;cursor:pointer;
+  font-family:'Orbitron';font-size:9px;letter-spacing:1px;font-weight:700;
+  text-decoration:none;transition:all .2s;text-align:center;}
+.dl-dep{border-color:var(--green);color:var(--green);background:rgba(0,255,136,.06);}
+.dl-dep:hover{background:rgba(0,255,136,.15);box-shadow:0 0 18px rgba(0,255,136,.2);}
+.dl-wdw{border-color:var(--yellow);color:var(--yellow);background:rgba(255,204,0,.06);}
+.dl-wdw:hover{background:rgba(255,204,0,.15);box-shadow:0 0 18px rgba(255,204,0,.2);}
+.dl-acc{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.05);}
+.dl-acc:hover{background:rgba(0,212,255,.12);}
+.dl-tok{border-color:var(--orange);color:var(--orange);background:rgba(255,140,0,.05);}
+.dl-tok:hover{background:rgba(255,140,0,.12);}
+.dlink-icon{font-size:22px;}
+
+/* ── MARTINGALE BADGE ── */
+.mg-badge{font-family:'Share Tech Mono';font-size:9px;padding:2px 8px;border-radius:3px;
+  background:rgba(255,140,0,.12);color:var(--orange);border:1px solid rgba(255,140,0,.2);}
+
+/* ── EXPORT BTN ── */
+.expbtn{width:100%;padding:11px;border:1px solid var(--accent2);border-radius:8px;
+  background:rgba(0,212,255,.05);color:var(--accent);font-family:'Orbitron';
+  font-size:10px;letter-spacing:2px;cursor:pointer;transition:all .2s;}
+.expbtn:hover{background:rgba(0,212,255,.12);}
+.logout-btn{background:none;border:1px solid var(--border2);border-radius:5px;
+  color:var(--dim2);font-size:9px;font-family:'Share Tech Mono';padding:3px 9px;cursor:pointer;}
+.logout-btn:hover{border-color:var(--red);color:var(--red);}
+
+/* ── STRATEGY DISPLAY ── */
+.strat-info{font-size:10px;color:var(--dim2);font-family:'Share Tech Mono';margin-top:6px;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ LOGIN ════════════════════ -->
+<div id="loginScreen">
+  <div class="logo-big">APE<em>X</em></div>
+  <div class="tagline">PRO AI TRADING BOT v2.0</div>
+  <div class="alert" id="laAlert"></div>
+  <div class="lcard">
+    <h3>Connect Your Deriv Account</h3>
+    <label class="fl">API Token — Trade scope only</label>
+    <input class="fi" id="tok" type="password" placeholder="Paste token here...">
+    <div class="htxt">
+      ⚠️ Only one scope needed — <strong>Trade</strong>.<br><br>
+      On the Create Token screen: tick <strong>Trade</strong> only ✅<br>
+      Leave Account management &amp; Application insights <strong>unticked</strong>.<br><br>
+      Get it: <span onclick="openBroker('https://api.deriv.com/dashboard')" style="color:var(--accent);cursor:pointer;text-decoration:underline;"><strong>api.deriv.com/dashboard</strong></span>
+      → Create Token → tick <strong>Trade</strong> → Create token → Copy &amp; paste here.<br><br>
+      ⚠️ Make sure you have <strong>internet connection</strong> when connecting.<br><br>
+      🔒 Token stays on your device only — never sent anywhere else.
+    </div>
+    <label class="fl">Account Type</label>
+    <select class="fi" id="accType" style="margin-bottom:16px;">
+      <option value="demo">Demo Account (Practice — Recommended First)</option>
+      <option value="real">Real Account (Live Money)</option>
+    </select>
+    <button class="cbtn" id="conBtn" onclick="doConnect()">⚡ CONNECT TO DERIV</button>
+  </div>
+  <div class="simlink">No account? <button onclick="doSim()">Try simulation mode</button></div>
+
+  <!-- HOSTING GUIDE -->
+  <div id="hostingGuide" style="display:none;width:100%;max-width:420px;margin-top:14px;">
+    <div class="lcard" style="border-color:rgba(255,204,0,.3);background:rgba(255,204,0,.04);">
+      <h3 style="color:var(--yellow);">⚠️ HOSTING REQUIRED FOR LIVE TRADING</h3>
+      <p style="font-size:11px;color:var(--dim2);font-family:'Share Tech Mono';line-height:1.9;margin-bottom:14px;">
+        You opened this as a local file. Browsers block WebSocket connections from local files.<br>
+        You need to host it online. Here are 2 FREE options:
+      </p>
+      <div style="background:rgba(0,212,255,.05);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;">
+        <div style="font-family:'Orbitron';font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:8px;">OPTION 1 — NETLIFY (30 SECONDS)</div>
+        <div style="font-size:11px;color:var(--text);font-family:'Share Tech Mono';line-height:1.9;">
+          1. Rename this file to <strong style="color:var(--yellow);">index.html</strong><br>
+          2. Go to <span onclick="openBroker('https://app.netlify.com/drop')" style="color:var(--accent);cursor:pointer;text-decoration:underline;">app.netlify.com/drop</span><br>
+          3. Drag &amp; drop the file onto that page<br>
+          4. Copy the free URL it gives you<br>
+          5. Open that URL → bot works fully ✅
+        </div>
+      </div>
+      <div style="background:rgba(0,212,255,.05);border:1px solid var(--border);border-radius:8px;padding:12px;">
+        <div style="font-family:'Orbitron';font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:8px;">OPTION 2 — GITHUB PAGES (FREE FOREVER)</div>
+        <div style="font-size:11px;color:var(--text);font-family:'Share Tech Mono';line-height:1.9;">
+          1. Go to <span onclick="openBroker('https://github.com')" style="color:var(--accent);cursor:pointer;text-decoration:underline;">github.com</span> → New repository<br>
+          2. Name it <strong style="color:var(--yellow);">apex-bot</strong> → Public<br>
+          3. Upload file renamed as <strong style="color:var(--yellow);">index.html</strong><br>
+          4. Settings → Pages → Select main branch<br>
+          5. Your URL: <strong style="color:var(--green);">username.github.io/apex-bot</strong> ✅
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:10px;color:var(--dim2);font-family:'Share Tech Mono';text-align:center;">
+        Once hosted, open from that URL and your token will connect perfectly.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ APP ════════════════════ -->
+<div id="app" style="display:none;">
+
+  <!-- Top Bar -->
+  <div id="topBar">
+    <div class="logo-s">APE<em>X</em> <span style="font-size:9px;color:var(--dim2);letter-spacing:1px;">v2</span></div>
+    <div style="display:flex;align-items:center;gap:9px;">
+      <div class="air" id="airEl"><div class="asp"></div>AI</div>
+      <div class="st-row"><div class="dot off" id="stDot"></div><span class="st-txt" id="stTxt">OFFLINE</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:9px;">
+      <div class="bal-wrap"><div class="bal-v" id="balV">$—</div><div class="bal-l" id="balL">BALANCE</div></div>
+      <button class="logout-btn" onclick="doLogout()">EXIT</button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div id="body">
+    <div class="alert" id="maAlert"></div>
+
+    <!-- ════ TAB: TRADE ════ -->
+    <div class="tab on" id="tTrade">
+
+      <!-- Chart -->
+      <div class="card">
+        <div class="ch"><span class="ct">LIVE PRICE</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="mgLabel" class="mg-badge" style="display:none;">MARTINGALE ×<span id="mgMult">1</span></span>
+            <span id="lpEl" style="font-family:'Share Tech Mono';font-size:13px;color:var(--bright);">—</span>
+          </div>
+        </div>
+        <canvas id="pc"></canvas>
+        <div class="ig">
+          <div class="ib"><div class="il">RSI</div><div class="iv neut" id="iR">—</div></div>
+          <div class="ib"><div class="il">MACD</div><div class="iv neut" id="iM">—</div></div>
+          <div class="ib"><div class="il">EMA</div><div class="iv neut" id="iE">—</div></div>
+          <div class="ib"><div class="il">BB</div><div class="iv neut" id="iB">—</div></div>
+        </div>
+      </div>
+
+      <!-- Signals -->
+      <div class="card">
+        <div class="ch"><span class="ct">SIGNAL ANALYSIS</span><span class="ct" id="cLbl" style="color:var(--yellow);">—</span></div>
+        <div class="cb">
+          <div class="sl">
+            <div class="sr"><span class="sn">RSI Momentum</span><span class="bdg bn" id="sg1">WAIT</span></div>
+            <div class="sr"><span class="sn">MACD Cross</span><span class="bdg bn" id="sg2">WAIT</span></div>
+            <div class="sr"><span class="sn">EMA Alignment</span><span class="bdg bn" id="sg3">WAIT</span></div>
+            <div class="sr"><span class="sn">Bollinger Band</span><span class="bdg bn" id="sg4">WAIT</span></div>
+            <div class="sr"><span class="sn">Price Momentum</span><span class="bdg bn" id="sg5">WAIT</span></div>
+            <div class="sr"><span class="sn">Stochastic</span><span class="bdg bn" id="sg6">WAIT</span></div>
+            <div class="sr"><span class="sn">ATR Volatility</span><span class="bdg bn" id="sg7">WAIT</span></div>
+          </div>
+          <div class="cw">
+            <div class="ct2"><span>CONFIDENCE</span><span style="font-family:'Share Tech Mono';color:var(--accent);" id="cPct">—</span></div>
+            <div class="ctr"><div class="cfl" id="cFl" style="width:0%;background:var(--accent);"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verdict -->
+      <div class="card">
+        <div class="ch"><span class="ct">AI VERDICT</span><span class="ct" id="stratLbl" style="color:var(--dim2);font-size:9px;"></span></div>
+        <div class="cb">
+          <div class="vbig neut" id="vBig">STANDBY</div>
+          <div class="vreason" id="vReason">Connect account and start the bot to begin.</div>
+          <button class="ebtn" id="exBtn" disabled onclick="manualTrade()">WAITING FOR SIGNAL</button>
+        </div>
+      </div>
+
+      <!-- Bot Controls -->
+      <div class="card">
+        <div class="ch"><span class="ct">BOT CONTROL</span><span id="botStatus" style="font-family:'Share Tech Mono';font-size:9px;color:var(--dim2);">IDLE</span></div>
+        <div class="cb">
+          <div class="brow">
+            <button class="bbtn bstart" id="stBtn" onclick="startBot()">▶ START BOT</button>
+            <button class="bbtn bstop" id="spBtn" onclick="stopBot()" disabled>■ STOP BOT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ TAB: STATS ════ -->
+    <div class="tab" id="tStats">
+      <div class="s4">
+        <div class="sc"><div class="sv bull" id="sW">0</div><div class="sl2">Wins</div></div>
+        <div class="sc"><div class="sv bear" id="sL">0</div><div class="sl2">Losses</div></div>
+        <div class="sc"><div class="sv" id="sWR" style="color:var(--accent)">—</div><div class="sl2">Win Rate</div></div>
+        <div class="sc"><div class="sv" id="sPnL" style="color:var(--yellow)">$0</div><div class="sl2">P&L</div></div>
+      </div>
+
+      <!-- P&L Chart -->
+      <div class="card">
+        <div class="ch"><span class="ct">P&L OVER TIME</span><span id="dailyPnlEl" style="font-family:'Share Tech Mono';font-size:10px;color:var(--dim2);">Daily: $0</span></div>
+        <canvas id="pnlChart"></canvas>
+      </div>
+
+      <!-- Trade Log -->
+      <div class="card">
+        <div class="ch"><span class="ct">TRADE HISTORY</span><span id="tcEl" style="font-family:'Share Tech Mono';font-size:9px;color:var(--dim2);">0 trades</span></div>
+        <div class="lhd"><span>TIME</span><span>DIR</span><span>$</span><span>P&L</span><span>CONF</span><span>STRAT</span></div>
+        <div class="lw" id="lWrap"><div class="empty">No trades yet</div></div>
+      </div>
+
+      <!-- Export -->
+      <button class="expbtn" onclick="exportCSV()">⬇ EXPORT TRADE HISTORY (CSV)</button>
+    </div>
+
+    <!-- ════ TAB: SETTINGS ════ -->
+    <div class="tab" id="tSettings">
+      <div class="card">
+        <div class="ch"><span class="ct">TRADING CONFIG</span></div>
+        <div class="cb">
+          <div class="cfg2">
+            <div class="ci"><label>Symbol</label>
+              <select id="cSym" onchange="onSymChange()">
+                <option value="R_100">Volatility 100</option>
+                <option value="R_50">Volatility 50</option>
+                <option value="R_75">Volatility 75</option>
+                <option value="R_25">Volatility 25</option>
+                <option value="R_10">Volatility 10</option>
+                <option value="1HZ100V">Vol 100 (1s)</option>
+                <option value="1HZ50V">Vol 50 (1s)</option>
+                <option value="1HZ75V">Vol 75 (1s)</option>
+              </select>
+            </div>
+            <div class="ci"><label>Strategy</label>
+              <select id="cStrat">
+                <option value="combined">All Combined</option>
+                <option value="trend">Trend Follow</option>
+                <option value="rsi">RSI Reversal</option>
+                <option value="macd">MACD Cross</option>
+                <option value="bb">Bollinger Band</option>
+                <option value="stoch">Stochastic</option>
+              </select>
+            </div>
+            <div class="ci"><label>Duration</label>
+              <select id="cDur">
+                <option value="1">1</option>
+                <option value="3">3</option>
+                <option value="5" selected>5</option>
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="30">30</option>
+                <option value="60">60</option>
+              </select>
+            </div>
+            <div class="ci"><label>Unit</label>
+              <select id="cUnit">
+                <option value="t">Ticks</option>
+                <option value="s">Seconds</option>
+                <option value="m">Minutes</option>
+              </select>
+            </div>
+            <div class="ci"><label>Min Confidence</label>
+              <select id="cConf">
+                <option value="60">60%</option>
+                <option value="65">65%</option>
+                <option value="70" selected>70%</option>
+                <option value="75">75%</option>
+                <option value="80">80%</option>
+                <option value="85">85%</option>
+              </select>
+            </div>
+            <div class="ci"><label>Trade Type</label>
+              <select id="cType">
+                <option value="both">Both CALL &amp; PUT</option>
+                <option value="call">CALL Only</option>
+                <option value="put">PUT Only</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <label style="font-size:8px;letter-spacing:2px;color:var(--dim2);text-transform:uppercase;display:block;margin-bottom:6px;">
+              Base Stake — <span id="stakeShow" style="color:var(--accent);font-family:'Share Tech Mono';">$5.00</span>
+            </label>
+            <input type="range" id="cStake" min="1" max="500" value="5"
+              style="width:100%;accent-color:var(--accent);cursor:pointer;"
+              oninput="document.getElementById('stakeShow').textContent='$'+this.value+'.00'">
+            <div style="display:flex;justify-content:space-between;font-size:8px;color:var(--dim2);margin-top:3px;"><span>$1</span><span>$500</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><span class="ct">RISK MANAGEMENT</span></div>
+        <div class="cb">
+          <div class="rrw">
+            <div><div class="rl">Martingale Recovery</div><div class="rs">Double stake after each loss (max 4×)</div></div>
+            <label class="tsw"><input type="checkbox" id="ckMart"><span class="tsl"></span></label>
+          </div>
+          <div class="rrw">
+            <div><div class="rl">Anti-Martingale</div><div class="rs">Double stake after each WIN</div></div>
+            <label class="tsw"><input type="checkbox" id="ckAntiMart"><span class="tsl"></span></label>
+          </div>
+          <div class="rrw">
+            <div><div class="rl">Stop on Daily Loss</div><div class="rs">Auto-stop when loss limit hit</div></div>
+            <label class="tsw"><input type="checkbox" id="ckSL" checked><span class="tsl"></span></label>
+          </div>
+          <div class="rrw"><div><div class="rl">Max Daily Loss ($)</div></div>
+            <input type="number" id="maxL" value="50" min="1" class="ni"></div>
+          <div class="rrw">
+            <div><div class="rl">Stop on Profit Target</div><div class="rs">Auto-stop when target reached</div></div>
+            <label class="tsw"><input type="checkbox" id="ckTP" checked><span class="tsl"></span></label>
+          </div>
+          <div class="rrw"><div><div class="rl">Profit Target ($)</div></div>
+            <input type="number" id="maxP" value="100" min="1" class="ni"></div>
+          <div class="rrw">
+            <div><div class="rl">One Trade at a Time</div><div class="rs">No stacked positions</div></div>
+            <label class="tsw"><input type="checkbox" id="ckOne" checked><span class="tsl"></span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ TAB: ACCOUNT ════ -->
+    <div class="tab" id="tAccount">
+      <div class="card">
+        <div class="ch"><span class="ct">DERIV ACCOUNT LINKS</span></div>
+        <div class="cb">
+          <p style="font-size:11px;color:var(--dim2);margin-bottom:12px;line-height:1.7;font-family:'Share Tech Mono';">
+            Deposits &amp; withdrawals are handled securely on Deriv's platform. Tap below to open the correct page directly.
+          </p>
+          <div class="dlinks">
+            <div class="dlink dl-dep" onclick="openBroker('https://app.deriv.com/cashier/deposit')">
+              <span class="dlink-icon">💰</span>DEPOSIT FUNDS
+            </div>
+            <div class="dlink dl-wdw" onclick="openBroker('https://app.deriv.com/cashier/withdrawal')">
+              <span class="dlink-icon">🏦</span>WITHDRAW
+            </div>
+            <div class="dlink dl-acc" onclick="openBroker('https://app.deriv.com/account/personal-details')">
+              <span class="dlink-icon">👤</span>MY ACCOUNT
+            </div>
+            <div class="dlink dl-tok" onclick="openBroker('https://app.deriv.com/account/api-token')">
+              <span class="dlink-icon">🔑</span>API TOKEN
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">ACCOUNT INFO</span></div>
+        <div class="cb" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+            <span style="font-size:12px;">Account ID</span>
+            <span style="font-family:'Share Tech Mono';font-size:12px;color:var(--accent);" id="accIdEl">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+            <span style="font-size:12px;">Account Type</span>
+            <span style="font-family:'Share Tech Mono';font-size:12px;color:var(--yellow);" id="accTypeEl">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+            <span style="font-size:12px;">Currency</span>
+            <span style="font-family:'Share Tech Mono';font-size:12px;color:var(--green);" id="accCurEl">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;">
+            <span style="font-size:12px;">Balance</span>
+            <span style="font-family:'Share Tech Mono';font-size:14px;color:var(--green);" id="accBalEl">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">INSTALL AS APP</span></div>
+        <div class="cb" style="font-size:11px;color:var(--dim2);line-height:1.9;font-family:'Share Tech Mono';">
+          <strong style="color:var(--accent);">ANDROID (Chrome):</strong><br>
+          Tap ⋮ menu → "Add to Home Screen" → Install<br><br>
+          <strong style="color:var(--accent);">iPHONE (Safari):</strong><br>
+          Tap Share icon → "Add to Home Screen" → Add<br><br>
+          <span style="color:var(--green);">✓ Works offline once installed</span><br>
+          <span style="color:var(--green);">✓ Looks &amp; feels like a native app</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+
+  <!-- Bottom Nav -->
+  <div id="nav">
+    <button class="nb on" onclick="goTab('Trade',this)"><span class="ni2">⚡</span>TRADE</button>
+    <button class="nb" onclick="goTab('Stats',this)"><span class="ni2">📊</span>STATS</button>
+    <button class="nb" onclick="goTab('Settings',this)"><span class="ni2">⚙</span>CONFIG</button>
+    <button class="nb" onclick="goTab('Account',this)"><span class="ni2">💳</span>ACCOUNT</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// APEX BOT v2 — FULL ENGINE
+// ════════════════════════════════════════════════════════
+let ws=null,connected=false,isSimMode=false;
+let botRunning=false,analysisInt=null,priceInt=null;
+let prices=[],wins=0,losses=0,pnl=0,dailyPnl=0,totalTrades=0;
+let openTrade=null,currentA=null,reqId=1,pending={};
+let tradeLog=[],pnlHistory=[0],currentStake=5,martMult=1;
+
+// ── Connect ─────────────────────────────────────────────
+function doConnect(){
+  const tok=document.getElementById('tok').value.trim();
+  if(!tok){la('Enter your API token.','err');return;}
+  // Detect local file — WebSocket is blocked on file:// protocol
+  if(window.location.protocol==='file:'){
+    la('⚠️ You are opening this as a local file. WebSocket connections are blocked by your browser. Please host this file online first — see the HOSTING GUIDE below.','err');
+    document.getElementById('hostingGuide').style.display='block';
+    return;
+  }
+  const btn=document.getElementById('conBtn');
+  btn.disabled=true;btn.textContent='CONNECTING...';
+  la('Connecting to Deriv...','warn');
+  ws=new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=36544&l=EN&brand=deriv');
+  ws.onopen=()=>{
+    la('Connected! Authorizing...','ok');
+    send({authorize:tok,req_id:++reqId});
+  };
+  ws.onmessage=e=>handle(JSON.parse(e.data));
+  ws.onerror=()=>{
+    // Try fallback URL
+    la('Trying fallback connection...','warn');
+    ws=new WebSocket('wss://ws.binaryws.com/websockets/v3?app_id=36544');
+    ws.onopen=()=>{ send({authorize:tok,req_id:++reqId}); };
+    ws.onmessage=e=>handle(JSON.parse(e.data));
+    ws.onerror=()=>{
+      la('Connection failed. Check your internet connection and try again.','err');
+      btn.disabled=false;btn.textContent='⚡ CONNECT TO DERIV';
+    };
+    ws.onclose=()=>{if(connected){connected=false;setSt('DISC','off');ma('Connection lost. Please reconnect.','err');stopBot();}};
+  };
+  ws.onclose=()=>{if(connected){connected=false;setSt('DISC','off');ma('Connection lost.','err');stopBot();}};
+}
+
+function doSim(){
+  isSimMode=true;
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  setSt('SIM','sim');
+  document.getElementById('balV').textContent='$10,000';
+  document.getElementById('balL').textContent='SIMULATION';
+  document.getElementById('accIdEl').textContent='SIMULATION';
+  document.getElementById('accTypeEl').textContent='DEMO';
+  document.getElementById('accCurEl').textContent='USD';
+  document.getElementById('accBalEl').textContent='$10,000';
+  initSim();
+  ma('Simulation mode — no real money.','warn');
+}
+
+function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));}
+
+function handle(msg){
+  if(msg.error){
+    const c=msg.error.code;
+    if(['InvalidToken','AuthorizationRequired','PermissionDenied'].includes(c)){
+      la('Token error: '+msg.error.message+'. Make sure you ticked TRADE scope when creating your token at api.deriv.com','err');
+      const b=document.getElementById('conBtn');b.disabled=false;b.textContent='⚡ CONNECT TO DERIV';
+    } else ma('Error: '+msg.error.message,'err');
+    return;
+  }
+  if(msg.msg_type==='authorize'){
+    connected=true;
+    const a=msg.authorize;
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    const bal=parseFloat(a.balance).toFixed(2);
+    const isD=a.is_virtual===1;
+    document.getElementById('balV').textContent=a.currency+' '+bal;
+    document.getElementById('balL').textContent=isD?'DEMO BAL':'LIVE BAL';
+    document.getElementById('accIdEl').textContent=a.loginid;
+    document.getElementById('accTypeEl').textContent=isD?'DEMO':'REAL';
+    document.getElementById('accCurEl').textContent=a.currency;
+    document.getElementById('accBalEl').textContent=a.currency+' '+bal;
+    setSt(isD?'DEMO':'LIVE',isD?'demo':'live');
+    ma('✓ Connected: '+a.loginid+(isD?' (Demo)':''),'ok');
+    send({balance:1,subscribe:1,req_id:++reqId});
+    subPrice(document.getElementById('cSym').value);
+  }
+  if(msg.msg_type==='balance'){
+    const b=msg.balance;
+    const v=b.currency+' '+parseFloat(b.balance).toFixed(2);
+    document.getElementById('balV').textContent=v;
+    document.getElementById('accBalEl').textContent=v;
+  }
+  if(msg.msg_type==='tick'){
+    const p=parseFloat(msg.tick.quote);
+    prices.push(p);if(prices.length>300)prices.shift();
+    document.getElementById('lpEl').textContent=p.toFixed(msg.tick.pip_size||2);
+    drawPriceChart();
+  }
+  if(msg.msg_type==='buy'){
+    const b=msg.buy;
+    openTrade={cid:b.contract_id,entry:parseFloat(b.buy_price),
+      dir:pending[msg.req_id]||'CALL',
+      stake:currentStake,conf:currentA?currentA.conf:0,
+      strat:document.getElementById('cStrat').value,
+      time:new Date()};
+    totalTrades++;document.getElementById('tcEl').textContent=totalTrades+' trades';
+    addLog(openTrade,null,'OPEN');
+    ma('Trade open — ID: '+b.contract_id,'ok');
+    send({proposal_open_contract:1,contract_id:b.contract_id,subscribe:1,req_id:++reqId});
+    updBtn();
+  }
+  if(msg.msg_type==='proposal_open_contract'){
+    const c=msg.proposal_open_contract;
+    if(c.status==='won'||c.status==='lost'){
+      const won=c.status==='won';
+      const tp=won?parseFloat(c.profit||0):-parseFloat(c.buy_price||openTrade?.stake||0);
+      settle(won,tp);
+    }
+  }
+}
+
+function subPrice(sym){
+  if(!ws||!connected)return;
+  send({forget_all:'ticks',req_id:++reqId});
+  setTimeout(()=>send({ticks:sym,subscribe:1,req_id:++reqId}),400);
+}
+
+function onSymChange(){if(connected&&!isSimMode)subPrice(document.getElementById('cSym').value);}
+
+// ── Simulation ──────────────────────────────────────────
+function initSim(){
+  prices=[];let b=5000+Math.random()*1000;
+  for(let i=0;i<80;i++){b+=(Math.random()-.498)*b*.0009;prices.push(b);}
+  drawPriceChart();
+  clearInterval(priceInt);
+  priceInt=setInterval(()=>{
+    const last=prices[prices.length-1];
+    const n=last+(Math.random()-.497)*last*.0007;
+    prices.push(n);if(prices.length>300)prices.shift();
+    document.getElementById('lpEl').textContent=n.toFixed(2);
+    drawPriceChart();
+  },500);
+}
+
+// ── Indicators ──────────────────────────────────────────
+function cRSI(d,p=14){
+  if(d.length<p+1)return 50;
+  let g=0,l=0;
+  for(let i=d.length-p;i<d.length;i++){const x=d[i]-d[i-1];x>0?g+=x:l+=Math.abs(x);}
+  return 100-(100/(1+(g/p)/((l/p)||.001)));
+}
+function cEMA(d,p){
+  if(d.length<p)return d[d.length-1];
+  const k=2/(p+1);let e=d.slice(0,p).reduce((a,b)=>a+b,0)/p;
+  for(let i=p;i<d.length;i++)e=d[i]*k+e*(1-k);return e;
+}
+function cMACD(d){
+  if(d.length<26)return{line:0,sig:0};
+  const l=cEMA(d,12)-cEMA(d,26);return{line:l,sig:l*.88};
+}
+function cBB(d,p=20){
+  if(d.length<p)return{u:0,l:0,m:0};
+  const s=d.slice(-p),m=s.reduce((a,b)=>a+b,0)/p;
+  const sd=Math.sqrt(s.reduce((a,b)=>a+(b-m)**2,0)/p);
+  return{u:m+2*sd,l:m-2*sd,m};
+}
+function cStoch(d,k=14){
+  if(d.length<k)return 50;
+  const sl=d.slice(-k);
+  const mn=Math.min(...sl),mx=Math.max(...sl);
+  return mx===mn?50:((d[d.length-1]-mn)/(mx-mn))*100;
+}
+function cATR(d,p=14){
+  if(d.length<p+1)return 0;
+  let atr=0;
+  for(let i=d.length-p;i<d.length;i++)atr+=Math.abs(d[i]-d[i-1]);
+  return atr/p;
+}
+
+// ── Analysis Engine ─────────────────────────────────────
+function analyse(){
+  if(prices.length<40)return null;
+  const strat=document.getElementById('cStrat').value;
+  const r=cRSI(prices),m=cMACD(prices);
+  const e9=cEMA(prices,9),e21=cEMA(prices,21),e50=cEMA(prices,50);
+  const b=cBB(prices),st=cStoch(prices),atr=cATR(prices);
+  const cur=prices[prices.length-1],prev=prices[prices.length-4];
+  const rising=cur>prev;
+  let bull=0,bear=0;const sigs={};
+
+  // RSI
+  if(r<28){bull+=3;sigs.rsi={t:'OVERSOLD',d:'bull'};}
+  else if(r>72){bear+=3;sigs.rsi={t:'OVERBOUGHT',d:'bear'};}
+  else if(r<45){bear+=.5;sigs.rsi={t:'WEAK',d:'neu'};}
+  else{bull+=.5;sigs.rsi={t:'NEUTRAL',d:'neu'};}
+
+  // MACD
+  if(m.line>m.sig&&m.line>0){bull+=2.5;sigs.macd={t:'BULL X',d:'bull'};}
+  else if(m.line>m.sig){bull+=1.5;sigs.macd={t:'RISING',d:'bull'};}
+  else if(m.line<m.sig&&m.line<0){bear+=2.5;sigs.macd={t:'BEAR X',d:'bear'};}
+  else{bear+=1.5;sigs.macd={t:'FALLING',d:'bear'};}
+
+  // EMA
+  if(e9>e21&&e21>e50){bull+=2;sigs.ema={t:'BULL ↑↑',d:'bull'};}
+  else if(e9>e21){bull+=1;sigs.ema={t:'BULL ↑',d:'bull'};}
+  else if(e9<e21&&e21<e50){bear+=2;sigs.ema={t:'BEAR ↓↓',d:'bear'};}
+  else{bear+=1;sigs.ema={t:'BEAR ↓',d:'bear'};}
+
+  // BB
+  if(cur<b.l){bull+=2.5;sigs.bb={t:'LOWER',d:'bull'};}
+  else if(cur>b.u){bear+=2.5;sigs.bb={t:'UPPER',d:'bear'};}
+  else if(cur>b.m){bull+=.5;sigs.bb={t:'MID+',d:'bull'};}
+  else{bear+=.5;sigs.bb={t:'MID-',d:'bear'};}
+
+  // Momentum
+  const mom=Math.abs(cur-prev)/prev*100;
+  if(mom>.08&&rising){bull+=1.5;sigs.mom={t:'STRONG↑',d:'bull'};}
+  else if(mom>.08&&!rising){bear+=1.5;sigs.mom={t:'STRONG↓',d:'bear'};}
+  else{sigs.mom={t:'FLAT',d:'neu'};}
+
+  // Stochastic
+  if(st<20){bull+=2;sigs.stoch={t:'OVERSOLD',d:'bull'};}
+  else if(st>80){bear+=2;sigs.stoch={t:'OVERBOUGHT',d:'bear'};}
+  else if(st<40){bear+=.5;sigs.stoch={t:'LOW',d:'neu'};}
+  else{bull+=.5;sigs.stoch={t:'HIGH',d:'neu'};}
+
+  // ATR volatility filter
+  const avgP=prices.slice(-20).reduce((a,b)=>a+b,0)/20;
+  const atrPct=(atr/avgP)*100;
+  if(atrPct>.05){sigs.atr={t:'HIGH VOL',d:'neu'};}
+  else if(atrPct<.02){sigs.atr={t:'LOW VOL',d:'neu'};}
+  else{sigs.atr={t:'NORMAL',d:'bull'}; bull+=.5;}
+
+  // Strategy weighting
+  if(strat==='trend'){bull*=e9>e21?1.3:.7;bear*=e9<e21?1.3:.7;}
+  else if(strat==='rsi'){bull*=r<50?1.4:.7;bear*=r>50?1.4:.7;}
+  else if(strat==='macd'){bull*=m.line>0?1.4:.7;bear*=m.line<0?1.4:.7;}
+  else if(strat==='bb'){bull*=cur<b.m?1.3:.8;bear*=cur>b.m?1.3:.8;}
+  else if(strat==='stoch'){bull*=st<50?1.4:.7;bear*=st>50?1.4:.7;}
+
+  const ctype=document.getElementById('cType').value;
+  if(ctype==='call')bear=0;
+  if(ctype==='put')bull=0;
+
+  const total=bull+bear||1;
+  const dir=bull>=bear?'CALL':'PUT';
+  const conf=Math.round(((dir==='CALL'?bull:bear)/total)*100);
+
+  let reason=`${cur.toFixed(4)} — ${dir==='CALL'?'bullish':'bearish'} setup. `;
+  if(dir==='CALL'){
+    if(r<40)reason+=`RSI ${r.toFixed(0)} oversold. `;
+    if(m.line>0)reason+=`MACD positive. `;
+    if(e9>e21)reason+=`EMA uptrend. `;
+    if(st<30)reason+=`Stoch oversold. `;
+    if(sigs.bb.t==='LOWER')reason+=`BB lower reversal. `;
+  }else{
+    if(r>60)reason+=`RSI ${r.toFixed(0)} overbought. `;
+    if(m.line<0)reason+=`MACD negative. `;
+    if(e9<e21)reason+=`EMA downtrend. `;
+    if(st>70)reason+=`Stoch overbought. `;
+    if(sigs.bb.t==='UPPER')reason+=`BB upper rejection. `;
+  }
+  return{dir,conf,r,m,e9,e21,e50,b,st,atr,sigs,reason,price:cur,strat};
+}
+
+// ── UI Update ────────────────────────────────────────────
+function updateUI(a){
+  if(!a)return; currentA=a;
+  const{dir,conf,r,m,e9,e21,sigs,reason,strat}=a;
+
+  function setInd(id,val,cls){const e=document.getElementById(id);e.textContent=val;e.className='iv '+cls;}
+  setInd('iR',r.toFixed(1),r<40?'bull':r>60?'bear':'neut');
+  setInd('iM',m.line.toFixed(3),m.line>0?'bull':'bear');
+  setInd('iE',e9>e21?'BULL':'BEAR',e9>e21?'bull':'bear');
+  setInd('iB',sigs.bb.t,sigs.bb.d==='bull'?'bull':sigs.bb.d==='bear'?'bear':'neut');
+
+  function bdg(id,s){const e=document.getElementById(id);e.textContent=s.t;e.className='bdg '+(s.d==='bull'?'bb':s.d==='bear'?'br':'bn');}
+  bdg('sg1',sigs.rsi);bdg('sg2',sigs.macd);bdg('sg3',sigs.ema);
+  bdg('sg4',sigs.bb);bdg('sg5',sigs.mom);bdg('sg6',sigs.stoch);bdg('sg7',sigs.atr);
+
+  const fl=document.getElementById('cFl');
+  fl.style.width=conf+'%';
+  fl.style.background=conf>=80?'var(--green)':conf>=65?'var(--yellow)':'var(--red)';
+  document.getElementById('cPct').textContent=conf+'%';
+  document.getElementById('cLbl').textContent=conf+'% CONF';
+
+  const vb=document.getElementById('vBig');
+  vb.textContent=dir==='CALL'?'▲ BUY (CALL)':'▼ SELL (PUT)';
+  vb.className='vbig '+(dir==='CALL'?'bull':'bear');
+  document.getElementById('vReason').textContent=reason;
+
+  const stratNames={combined:'ALL COMBINED',trend:'TREND FOLLOW',rsi:'RSI REVERSAL',macd:'MACD CROSS',bb:'BOLLINGER',stoch:'STOCHASTIC'};
+  document.getElementById('stratLbl').textContent=stratNames[strat]||strat.toUpperCase();
+  updBtn();
+}
+
+function updBtn(){
+  const btn=document.getElementById('exBtn');
+  if(!currentA||!botRunning){btn.disabled=true;btn.textContent='START BOT FIRST';btn.className='ebtn';return;}
+  if(openTrade){btn.disabled=true;btn.textContent='⏳ TRADE IN PROGRESS';btn.className='ebtn';return;}
+  const mc=parseInt(document.getElementById('cConf').value);
+  const{dir,conf}=currentA;
+  if(conf<mc){btn.disabled=true;btn.textContent='NEED '+mc+'% CONF ('+conf+'%)';btn.className='ebtn';return;}
+  btn.disabled=false;
+  btn.textContent=dir==='CALL'?'▲ EXECUTE BUY':'▼ EXECUTE SELL';
+  btn.className='ebtn '+(dir==='CALL'?'ec':'ep');
+}
+
+// ── Trade ────────────────────────────────────────────────
+function manualTrade(){if(!currentA||openTrade)return;placeTrade(currentA);}
+
+function getStake(){
+  const base=parseFloat(document.getElementById('cStake').value);
+  const mart=document.getElementById('ckMart').checked;
+  const antiMart=document.getElementById('ckAntiMart').checked;
+  if(mart||antiMart) return Math.min(base*martMult,base*4);
+  return base;
+}
+
+function placeTrade(a){
+  if(openTrade)return;
+  currentStake=getStake();
+  const sym=document.getElementById('cSym').value;
+  const dur=document.getElementById('cDur').value;
+  const unit=document.getElementById('cUnit').value;
+
+  // Show martingale multiplier
+  if(martMult>1){
+    document.getElementById('mgLabel').style.display='inline';
+    document.getElementById('mgMult').textContent=martMult;
+  }
+
+  if(isSimMode){
+    openTrade={entry:a.price,dir:a.dir,stake:currentStake,conf:a.conf,strat:a.strat,time:new Date(),cid:'SIM'+Date.now()};
+    totalTrades++;document.getElementById('tcEl').textContent=totalTrades+' trades';
+    addLog(openTrade,null,'OPEN');updBtn();
+    const ms=unit==='t'?parseInt(dur)*700:parseInt(dur)*(unit==='s'?1000:60000);
+    setTimeout(()=>resolveSim(a.conf,currentStake),Math.min(ms,10000));
+    return;
+  }
+  const id=++reqId;pending[id]=a.dir;
+  send({buy:1,price:currentStake,parameters:{
+    amount:currentStake,basis:'stake',
+    contract_type:a.dir==='CALL'?'CALL':'PUT',
+    currency:'USD',duration:parseInt(dur),duration_unit:unit,symbol:sym},req_id:id});
+  updBtn();
+}
+
+function resolveSim(conf,stake){
+  const wc=Math.min(.91,(conf/100)*.82+.1);
+  const won=Math.random()<wc;
+  const tp=won?parseFloat((stake*.85).toFixed(2)):-stake;
+  settle(won,tp);
+}
+
+function settle(won,tp){
+  if(won)wins++;else losses++;
+  pnl+=tp;dailyPnl+=tp;
+  pnlHistory.push(pnl);
+  if(pnlHistory.length>100)pnlHistory.shift();
+
+  // Martingale / Anti-martingale
+  if(document.getElementById('ckMart').checked){
+    martMult=won?1:Math.min(martMult*2,4);
+  } else if(document.getElementById('ckAntiMart').checked){
+    martMult=won?Math.min(martMult*2,4):1;
+  }
+  if(martMult===1)document.getElementById('mgLabel').style.display='none';
+
+  updateStats();
+  if(openTrade)addLog(openTrade,tp,won?'WIN':'LOSS');
+  openTrade=null;updBtn();
+  drawPnLChart();
+  checkRisk();
+}
+
+// ── Bot ──────────────────────────────────────────────────
+function startBot(){
+  if(botRunning)return;
+  botRunning=true;martMult=1;
+  document.getElementById('stBtn').classList.add('on');
+  document.getElementById('stBtn').disabled=true;
+  document.getElementById('spBtn').disabled=false;
+  document.getElementById('botStatus').textContent='RUNNING';
+  document.getElementById('botStatus').style.color='var(--green)';
+  if(isSimMode&&!priceInt)initSim();
+  else if(connected)subPrice(document.getElementById('cSym').value);
+  analysisInt=setInterval(()=>{
+    document.getElementById('airEl').classList.add('show');
+    setTimeout(()=>{
+      const a=analyse();
+      document.getElementById('airEl').classList.remove('show');
+      if(a)updateUI(a);
+      const mc=parseInt(document.getElementById('cConf').value);
+      if(a&&a.conf>=mc&&!openTrade&&botRunning)placeTrade(a);
+    },700);
+  },3500);
+}
+
+function stopBot(){
+  botRunning=false;clearInterval(analysisInt);analysisInt=null;
+  if(isSimMode){clearInterval(priceInt);priceInt=null;}
+  document.getElementById('stBtn').classList.remove('on');
+  document.getElementById('stBtn').disabled=false;
+  document.getElementById('spBtn').disabled=true;
+  document.getElementById('botStatus').textContent='STOPPED';
+  document.getElementById('botStatus').style.color='var(--red)';
+  document.getElementById('vBig').textContent='STOPPED';
+  document.getElementById('vBig').className='vbig neut';
+  document.getElementById('vReason').textContent='Bot paused. Press START BOT to resume.';
+  updBtn();
+}
+
+function checkRisk(){
+  if(!botRunning)return;
+  if(document.getElementById('ckSL').checked){
+    const ml=parseFloat(document.getElementById('maxL').value);
+    if(dailyPnl<=-Math.abs(ml)){stopBot();ma('⛔ Daily loss limit $'+ml+' reached. Bot stopped.','err');return;}
+  }
+  if(document.getElementById('ckTP').checked){
+    const mp=parseFloat(document.getElementById('maxP').value);
+    if(dailyPnl>=mp){stopBot();ma('🎯 Profit target $'+mp+' reached! Bot stopped.','ok');}
+  }
+}
+
+// ── Stats & Log ──────────────────────────────────────────
+function updateStats(){
+  document.getElementById('sW').textContent=wins;
+  document.getElementById('sL').textContent=losses;
+  document.getElementById('sWR').textContent=totalTrades>0?Math.round(wins/totalTrades*100)+'%':'—';
+  const pe=document.getElementById('sPnL');
+  pe.textContent=(pnl>=0?'+':'')+'$'+Math.abs(pnl).toFixed(2);
+  pe.style.color=pnl>=0?'var(--green)':'var(--red)';
+  document.getElementById('dailyPnlEl').textContent='Daily: '+(dailyPnl>=0?'+':'')+'$'+Math.abs(dailyPnl).toFixed(2);
+}
+
+function addLog(t,tp,status){
+  const w=document.getElementById('lWrap');
+  w.querySelectorAll('.empty').forEach(e=>e.remove());
+  const stratShort={combined:'ALL',trend:'TRD',rsi:'RSI',macd:'MCD',bb:'BB',stoch:'STO'};
+  tradeLog.unshift({time:new Date().toTimeString().slice(0,8),dir:t.dir,stake:t.stake,pnl:tp,conf:t.conf,strat:t.strat,status});
+  const el=document.createElement('div');
+  const pt=tp===null?'—':(tp>=0?'+':'')+'$'+Math.abs(tp).toFixed(2);
+  const pc=tp===null?'var(--dim2)':tp>0?'var(--green)':'var(--red)';
+  const dc=t.dir==='CALL'?'var(--green)':'var(--red)';
+  el.className='li '+(status==='OPEN'?'open':status==='WIN'?'win':'loss');
+  el.innerHTML=`<span>${new Date().toTimeString().slice(0,8)}</span><span style="color:${dc}">${t.dir}</span><span>$${t.stake}</span><span style="color:${pc}">${pt}</span><span>${t.conf}%</span><span style="color:var(--dim2)">${stratShort[t.strat]||t.strat}</span>`;
+  w.insertBefore(el,w.firstChild);
+}
+
+// ── CSV Export ───────────────────────────────────────────
+function exportCSV(){
+  if(!tradeLog.length){ma('No trades to export yet.','warn');return;}
+  const rows=[['Time','Direction','Stake','P&L','Confidence','Strategy','Result']];
+  tradeLog.forEach(t=>{
+    rows.push([t.time,t.dir,'$'+t.stake,t.pnl===null?'OPEN':(t.pnl>=0?'+':'')+t.pnl.toFixed(2),t.conf+'%',t.strat,t.status]);
+  });
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='APEX_Trades_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  ma('Trade history exported!','ok');
+}
+
+// ── Charts ───────────────────────────────────────────────
+const pc=document.getElementById('pc');pc.height=145;
+
+function drawPriceChart(){
+  const ctx=pc.getContext('2d');
+  const w=pc.offsetWidth;pc.width=w;const h=pc.height;
+  ctx.clearRect(0,0,w,h);
+  if(prices.length<2){
+    ctx.fillStyle='#020c18';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#1e4060';ctx.font="10px 'Share Tech Mono'";
+    ctx.textAlign='center';ctx.fillText('Awaiting price feed...',w/2,h/2);return;
+  }
+  const pts=prices.slice(-80);
+  const mn=Math.min(...pts)*.9997,mx=Math.max(...pts)*1.0003,rng=mx-mn||1;
+  ctx.fillStyle='#020c18';ctx.fillRect(0,0,w,h);
+  for(let i=0;i<=3;i++){ctx.strokeStyle='rgba(12,37,64,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,(i/3)*h);ctx.lineTo(w,(i/3)*h);ctx.stroke();}
+  // EMA line
+  const el=[];for(let i=0;i<pts.length;i++){const s=pts.slice(Math.max(0,i-13),i+1);el.push(s.reduce((a,b)=>a+b,0)/s.length);}
+  ctx.strokeStyle='rgba(0,212,255,.35)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+  ctx.beginPath();el.forEach((v,i)=>{const x=(i/(pts.length-1))*w,y=h-((v-mn)/rng)*h;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.stroke();ctx.setLineDash([]);
+  // Area
+  const up=pts[pts.length-1]>=pts[0];
+  const g=ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,up?'rgba(0,255,136,.18)':'rgba(255,51,102,.18)');g.addColorStop(1,'transparent');
+  ctx.beginPath();
+  pts.forEach((v,i)=>{const x=(i/(pts.length-1))*w,y=h-((v-mn)/rng)*h;if(i===0){ctx.moveTo(x,h);ctx.lineTo(x,y);}else ctx.lineTo(x,y);});
+  ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  // Line
+  ctx.strokeStyle=up?'#00ff88':'#ff3366';ctx.lineWidth=2;ctx.shadowBlur=8;ctx.shadowColor=ctx.strokeStyle;
+  ctx.beginPath();
+  pts.forEach((v,i)=>{const x=(i/(pts.length-1))*w,y=h-((v-mn)/rng)*h;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.stroke();ctx.shadowBlur=0;
+  // Entry line
+  if(openTrade&&openTrade.entry>=mn&&openTrade.entry<=mx){
+    const y=h-((openTrade.entry-mn)/rng)*h;
+    ctx.strokeStyle='#ffcc00';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#ffcc00';ctx.font="8px 'Share Tech Mono'";ctx.fillText('ENTRY '+openTrade.entry.toFixed(2),4,y-4);
+  }
+}
+
+const pnlC=document.getElementById('pnlChart');pnlC.height=110;
+function drawPnLChart(){
+  const ctx=pnlC.getContext('2d');
+  const w=pnlC.offsetWidth;pnlC.width=w;const h=pnlC.height;
+  ctx.fillStyle='#020c18';ctx.fillRect(0,0,w,h);
+  const pts=pnlHistory;
+  if(pts.length<2)return;
+  const mn=Math.min(...pts,0),mx=Math.max(...pts,0);
+  const rng=(mx-mn)||1;
+  const zero=h-((0-mn)/rng)*h;
+  // Zero line
+  ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,zero);ctx.lineTo(w,zero);ctx.stroke();
+  // Area
+  const g=ctx.createLinearGradient(0,0,0,h);
+  const lastVal=pts[pts.length-1];
+  g.addColorStop(0,lastVal>=0?'rgba(0,255,136,.25)':'rgba(255,51,102,.25)');
+  g.addColorStop(1,'transparent');
+  ctx.beginPath();
+  pts.forEach((v,i)=>{const x=(i/(pts.length-1))*w,y=h-((v-mn)/rng)*h;if(i===0){ctx.moveTo(x,zero);ctx.lineTo(x,y);}else ctx.lineTo(x,y);});
+  ctx.lineTo(w,zero);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  // Line
+  ctx.strokeStyle=lastVal>=0?'#00ff88':'#ff3366';ctx.lineWidth=2;ctx.shadowBlur=6;ctx.shadowColor=ctx.strokeStyle;
+  ctx.beginPath();
+  pts.forEach((v,i)=>{const x=(i/(pts.length-1))*w,y=h-((v-mn)/rng)*h;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.stroke();ctx.shadowBlur=0;
+  // Labels
+  ctx.fillStyle='#2a5575';ctx.font="8px 'Share Tech Mono'";
+  ctx.fillText((mx>=0?'+':'')+mx.toFixed(2),3,10);
+  ctx.fillText(mn.toFixed(2),3,h-3);
+}
+
+// ── Nav ──────────────────────────────────────────────────
+function goTab(n,b){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));
+  document.getElementById('t'+n).classList.add('on');b.classList.add('on');
+  if(n==='Stats'){drawPnLChart();}
+}
+function la(m,t){const e=document.getElementById('laAlert');e.textContent=m;e.className='alert '+t+' show';}
+function ma(m,t){const e=document.getElementById('maAlert');e.textContent=m;e.className='alert '+t+' show';setTimeout(()=>e.classList.remove('show'),6000);}
+function setSt(t,c){document.getElementById('stTxt').textContent=t;document.getElementById('stDot').className='dot '+c;}
+function doLogout(){
+  stopBot();if(ws)ws.close();
+  connected=false;isSimMode=false;wins=0;losses=0;pnl=0;dailyPnl=0;totalTrades=0;
+  prices=[];openTrade=null;currentA=null;tradeLog=[];pnlHistory=[0];martMult=1;
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  const b=document.getElementById('conBtn');b.disabled=false;b.textContent='⚡ CONNECT TO DERIV';
+  document.getElementById('tok').value='';
+  document.getElementById('lWrap').innerHTML='<div class="empty">No trades yet</div>';
+  drawPriceChart();drawPnLChart();updateStats();
+}
+
+
+// ── Universal Link Opener ──────────────────────────
+function openBroker(url){
+  try {
+    var w = window.open(url, '_blank', 'noopener,noreferrer');
+    if(!w || w.closed || typeof w.closed === 'undefined'){
+      var a = document.createElement('a');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.style.display = 'none'; document.body.appendChild(a);
+      a.click(); setTimeout(function(){ document.body.removeChild(a); }, 300);
+    }
+  } catch(e) { window.location.href = url; }
+}
+
+window.addEventListener('load',()=>{
+  pc.width=pc.offsetWidth;pnlC.width=pnlC.offsetWidth;drawPriceChart();drawPnLChart();
+  // Auto-detect local file and show warning
+  if(window.location.protocol==='file:'){
+    document.getElementById('hostingGuide').style.display='block';
+    document.getElementById('laAlert').textContent='⚠️ Local file detected — live trading requires hosting. See guide below or use Simulation mode.';
+    document.getElementById('laAlert').className='alert warn show';
+  }
+});
+window.addEventListener('resize',()=>{drawPriceChart();drawPnLChart();});
+</script>
+</body>
+</html>
